@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>急诊专科护士培训考核试题</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root {
+        --bg: #edf1f3;
+        --card: #ffffff;
+        --card-2: #f4f7f8;
+        --ink: #16232a;
+        --ink-2: #4c5f6a;
+        --line: #d7e0e4;
+        --primary: #0d5c63;
+        --primary-ink: #ffffff;
+        --primary-soft: #e0efef;
+        --accent: #b3271e;
+        --ok: #177245;
+        --ok-soft: #e2f2e8;
+        --bad: #b3271e;
+        --bad-soft: #fbe9e7;
+        --warn: #9a6206;
+        --warn-soft: #fdf0d8;
+        --shadow: 0 1px 3px rgba(16, 42, 50, .10), 0 6px 18px rgba(16, 42, 50, .06);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1417;
+          --card: #16211f;
+          --card-2: #1b2a28;
+          --ink: #e7efee;
+          --ink-2: #9db3b0;
+          --line: #2c3f3c;
+          --primary: #2b8a90;
+          --primary-ink: #ffffff;
+          --primary-soft: #17383b;
+          --accent: #e0655c;
+          --ok: #4cc07e;
+          --ok-soft: #14301f;
+          --bad: #e0655c;
+          --bad-soft: #3a1d1a;
+          --warn: #e0a83e;
+          --warn-soft: #38300f;
+          --shadow: 0 1px 3px rgba(0,0,0,.4), 0 6px 18px rgba(0,0,0,.3);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+        font-size: 16px;
+        line-height: 1.65;
+      }
+      .wrap { max-width: 780px; margin: 0 auto; padding: 16px 14px 40px; }
+      .view { display: none; }
+      .view.on { display: block; }
+
+      /* ---------- 开始页 ---------- */
+      .hero {
+        background: var(--primary);
+        color: #fff;
+        border-radius: 16px;
+        padding: 26px 22px 22px;
+        box-shadow: var(--shadow);
+      }
+      .hero .org { font-size: 14px; letter-spacing: .06em; opacity: .92; margin: 0 0 8px; }
+      .hero h1 { font-size: 27px; line-height: 1.3; margin: 0 0 12px; font-weight: 700; }
+      .hero .topics { font-size: 14px; line-height: 1.7; opacity: .95; margin: 0; }
+      .hero .meta-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .hero .meta-row span {
+        background: rgba(255,255,255,.16);
+        border: 1px solid rgba(255,255,255,.28);
+        border-radius: 999px;
+        padding: 3px 12px;
+        font-size: 13px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        box-shadow: var(--shadow);
+        padding: 20px;
+        margin-top: 16px;
+      }
+      .card h2 { font-size: 17px; margin: 0 0 12px; }
+      table.spec { width: 100%; border-collapse: collapse; font-size: 15px; }
+      table.spec th, table.spec td { padding: 9px 8px; border-bottom: 1px solid var(--line); text-align: left; }
+      table.spec tr:last-child td { border-bottom: none; }
+      table.spec th { color: var(--ink-2); font-weight: 600; font-size: 13px; }
+      table.spec td.n, table.spec th.n { text-align: right; white-space: nowrap; }
+      .rules { margin: 0; padding-left: 20px; color: var(--ink-2); font-size: 14.5px; }
+      .rules li { margin: 4px 0; }
+      .field { margin-bottom: 14px; }
+      .field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+      .field label .req { color: var(--accent); }
+      .field label .opt-note { color: var(--ink-2); font-weight: 400; }
+      .field input[type="text"] {
+        width: 100%;
+        font: inherit;
+        padding: 11px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--card);
+        color: var(--ink);
+        min-height: 48px;
+      }
+      .field input[type="text"]:focus { outline: none; border-color: var(--primary); }
+      .field .err { display: none; color: var(--bad); font-size: 13.5px; margin-top: 5px; }
+      .field.invalid input { border-color: var(--bad); }
+      .field.invalid .err { display: block; }
+      .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        font: inherit; font-weight: 600;
+        border: none; border-radius: 11px;
+        padding: 12px 22px; min-height: 50px;
+        cursor: pointer; text-decoration: none;
+      }
+      .btn-primary { background: var(--primary); color: var(--primary-ink); width: 100%; font-size: 17px; }
+      .btn-primary:active { filter: brightness(1.12); }
+      .btn-ghost { background: var(--card-2); color: var(--ink); border: 1px solid var(--line); }
+      .btn-danger { background: var(--accent); color: #fff; }
+
+      /* ---------- 考试页 ---------- */
+      .exam-head {
+        position: sticky; top: 0; z-index: 30;
+        background: var(--card);
+        border-bottom: 1px solid var(--line);
+        margin: -16px -14px 0;
+        padding: 10px 14px calc(10px);
+      }
+      .exam-head .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; max-width: 780px; margin: 0 auto; }
+      .exam-head .who { font-size: 14px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .exam-head .who b { color: var(--ink); }
+      .exam-head .stat { font-size: 14px; white-space: nowrap; }
+      .exam-head .stat b { color: var(--primary); font-size: 16px; }
+      .exam-head .clock { font-variant-numeric: tabular-nums; color: var(--ink-2); font-size: 14px; white-space: nowrap; }
+      .pbar { height: 6px; background: var(--card-2); border-radius: 99px; margin-top: 8px; overflow: hidden; }
+      .pbar i { display: block; height: 100%; width: 0; background: var(--primary); border-radius: 99px; transition: width .25s ease; }
+      .card-toggle {
+        font: inherit; font-size: 14px; font-weight: 600;
+        background: var(--primary-soft); color: var(--primary);
+        border: none; border-radius: 9px; padding: 8px 14px; min-height: 40px; cursor: pointer; white-space: nowrap;
+      }
+      @media (prefers-color-scheme: dark) { .card-toggle { color: #7fd1d6; } }
+      .sheet {
+        display: none;
+        background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+        padding: 14px; margin-top: 12px;
+      }
+      .sheet.on { display: block; }
+      .sheet h3 { font-size: 13.5px; color: var(--ink-2); margin: 12px 0 8px; font-weight: 600; }
+      .sheet h3:first-child { margin-top: 0; }
+      .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+      .chip {
+        width: 40px; height: 40px; border-radius: 9px;
+        border: 1.5px solid var(--line); background: var(--card);
+        color: var(--ink); font: inherit; font-size: 14px; cursor: pointer;
+        display: inline-flex; align-items: center; justify-content: center;
+      }
+      .chip.done { background: var(--primary); border-color: var(--primary); color: #fff; font-weight: 600; }
+      .sec-title {
+        display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+        margin: 26px 2px 12px;
+      }
+      .sec-title h2 { font-size: 18px; margin: 0; }
+      .sec-title span { font-size: 13px; color: var(--ink-2); white-space: nowrap; }
+      .q {
+        background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+        box-shadow: var(--shadow); padding: 16px 16px 10px; margin-bottom: 12px;
+        scroll-margin-top: 96px;
+      }
+      .q.unanswered-flash { border-color: var(--accent); }
+      .q-head { display: flex; gap: 10px; align-items: flex-start; margin-bottom: 10px; }
+      .q-no {
+        flex: none; min-width: 30px; height: 30px; padding: 0 6px;
+        background: var(--primary-soft); color: var(--primary);
+        border-radius: 8px; font-weight: 700; font-size: 14.5px;
+        display: inline-flex; align-items: center; justify-content: center;
+        margin-top: 1px;
+      }
+      @media (prefers-color-scheme: dark) { .q-no { color: #7fd1d6; } }
+      .q-stem { font-size: 16px; font-weight: 600; line-height: 1.6; }
+      .q-type { flex: none; font-size: 12px; color: var(--ink-2); border: 1px solid var(--line); border-radius: 99px; padding: 1px 9px; margin-top: 4px; white-space: nowrap; }
+      .opt {
+        display: flex; align-items: flex-start; gap: 10px;
+        border: 1.5px solid var(--line); border-radius: 11px;
+        padding: 11px 12px; margin: 0 0 9px; cursor: pointer;
+        min-height: 48px; background: var(--card);
+        transition: border-color .12s, background .12s;
+      }
+      .opt input { width: 20px; height: 20px; flex: none; margin: 2px 0 0; accent-color: var(--primary); }
+      .opt .k {
+        flex: none; font-weight: 700; width: 22px; height: 22px;
+        border-radius: 50%; border: 1.5px solid var(--line);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-size: 13px; margin-top: 1px; color: var(--ink-2);
+      }
+      .opt .t { flex: 1; font-size: 15.5px; line-height: 1.55; }
+      .opt.sel { border-color: var(--primary); background: var(--primary-soft); }
+      .opt.sel .k { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .opt.judge { align-items: center; }
+      .opt.judge .mark { font-size: 19px; font-weight: 700; width: 24px; text-align: center; flex: none; }
+      .opts-judge { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
+      .opts-judge .opt { margin: 0; }
+      .submit-bar {
+        position: sticky; bottom: 0; z-index: 30;
+        background: var(--card); border-top: 1px solid var(--line);
+        margin: 20px -14px -40px;
+        padding: 12px 14px calc(12px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      .submit-bar .inner { max-width: 780px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+      .submit-bar .left { font-size: 14px; color: var(--ink-2); flex: 1; }
+      .submit-bar .left b { color: var(--ink); }
+      .submit-bar .btn { width: auto; padding: 12px 30px; }
+
+      /* ---------- 结果页 ---------- */
+      .score-card { text-align: center; padding: 28px 20px 22px; }
+      .score-num { font-size: 64px; font-weight: 800; line-height: 1.05; color: var(--primary); font-variant-numeric: tabular-nums; }
+      .score-num small { font-size: 20px; color: var(--ink-2); font-weight: 600; }
+      .score-sub { color: var(--ink-2); font-size: 14.5px; margin-top: 6px; }
+      .sec-scores { margin-top: 18px; text-align: left; }
+      .sec-score { margin-bottom: 12px; }
+      .sec-score .lab { display: flex; justify-content: space-between; font-size: 14px; margin-bottom: 5px; }
+      .sec-score .lab b { font-variant-numeric: tabular-nums; }
+      .sec-score .bar { height: 8px; background: var(--card-2); border-radius: 99px; overflow: hidden; }
+      .sec-score .bar i { display: block; height: 100%; background: var(--primary); border-radius: 99px; }
+      .actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+      .actions .btn { width: 100%; }
+      .hint { font-size: 13.5px; color: var(--ink-2); text-align: center; margin: 10px 4px 0; }
+      .filter-row { display: flex; gap: 8px; margin: 22px 0 12px; }
+      .filter-row button {
+        font: inherit; font-size: 14.5px; font-weight: 600;
+        border: 1.5px solid var(--line); background: var(--card); color: var(--ink-2);
+        border-radius: 99px; padding: 8px 18px; min-height: 42px; cursor: pointer;
+      }
+      .filter-row button.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+      .rev {
+        background: var(--card); border: 1px solid var(--line); border-radius: 13px;
+        padding: 15px 16px; margin-bottom: 11px; box-shadow: var(--shadow);
+      }
+      .rev .r-head { display: flex; gap: 9px; align-items: flex-start; }
+      .rev .badge {
+        flex: none; font-size: 12.5px; font-weight: 700; border-radius: 99px;
+        padding: 2px 10px; margin-top: 2px; white-space: nowrap;
+      }
+      .badge.ok { background: var(--ok-soft); color: var(--ok); }
+      .badge.bad { background: var(--bad-soft); color: var(--bad); }
+      .rev .r-stem { font-size: 15.5px; font-weight: 600; line-height: 1.6; flex: 1; }
+      .rev .r-opts { margin: 10px 0 4px; font-size: 14.5px; color: var(--ink-2); }
+      .rev .r-opts div { padding: 2.5px 0; }
+      .rev .r-opts .mine { color: var(--ink); font-weight: 600; }
+      .rev .r-opts .right { color: var(--ok); font-weight: 600; }
+      .rev .r-ans { font-size: 14.5px; border-top: 1px dashed var(--line); margin-top: 9px; padding-top: 9px; display: flex; flex-wrap: wrap; gap: 6px 22px; }
+      .rev .r-ans .ua.bad-t { color: var(--bad); font-weight: 700; }
+      .rev .r-ans .ca { color: var(--ok); font-weight: 700; }
+      .empty-note { text-align: center; color: var(--ink-2); padding: 26px 0; font-size: 15px; }
+      #export-text {
+        width: 100%; min-height: 240px; resize: vertical;
+        font: inherit; font-size: 13.5px; line-height: 1.6;
+        padding: 11px 12px; border: 1.5px solid var(--line); border-radius: 10px;
+        background: var(--card-2); color: var(--ink);
+      }
+      #export-text:focus { outline: none; border-color: var(--primary); }
+
+      /* ---------- 弹窗 ---------- */
+      .modal-mask {
+        display: none; position: fixed; inset: 0; z-index: 60;
+        background: rgba(10, 22, 26, .55);
+        align-items: flex-end; justify-content: center;
+      }
+      .modal-mask.on { display: flex; }
+      .modal {
+        background: var(--card); color: var(--ink);
+        width: 100%; max-width: 520px;
+        border-radius: 18px 18px 0 0;
+        padding: 22px 20px calc(20px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+      }
+      @media (min-width: 560px) {
+        .modal-mask { align-items: center; padding: 20px; }
+        .modal { border-radius: 18px; }
+      }
+      .modal h3 { margin: 0 0 8px; font-size: 18px; }
+      .modal p { margin: 0 0 18px; color: var(--ink-2); font-size: 15px; }
+      .modal .m-btns { display: flex; flex-direction: column; gap: 10px; }
+      .modal .m-btns .btn { width: 100%; }
+      @media (prefers-reduced-motion: reduce) {
+        * { transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- 开始页 -->
+      <section class="view on" id="view-start">
+        <div class="hero">
+          <p class="org">山东第一医科大学第二附属医院 · 急诊医学科</p>
+          <h1>急诊专科护士培训考核试题</h1>
+          <p class="topics">培训内容：ACLS 团队复苏 · 重症早期康复 · 动脉采血 · 致命心电图识别 · 医患沟通 · 氧疗工作坊</p>
+          <div class="meta-row">
+            <span>满分 100 分</span>
+            <span>共 50 题</span>
+            <span>交卷自动判分</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>题型与分值</h2>
+          <table class="spec">
+            <tr><th>题型</th><th>题量</th><th class="n">分值</th></tr>
+            <tr><td>单选题</td><td>20 题</td><td class="n">每题 2 分 · 共 40 分</td></tr>
+            <tr><td>多选题</td><td>10 题</td><td class="n">每题 3 分 · 共 30 分</td></tr>
+            <tr><td>判断题</td><td>20 题</td><td class="n">每题 1.5 分 · 共 30 分</td></tr>
+          </table>
+        </div>
+
+        <div class="card">
+          <h2>考试说明</h2>
+          <ul class="rules">
+            <li><b>每人仅有一次考试机会</b>，交卷后不能修改答案，也不能重新考试，请认真作答。</li>
+            <li>多选题多选、少选、错选均不得分，请确认选项完整后再作答。</li>
+            <li>答题过程中可随时点右上角「答题卡」查看进度、跳转题目。</li>
+            <li>交卷后立即显示总分与逐题对错，可导出 Word 答卷，请将文件发回给考试组织者。</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h2>考生信息</h2>
+          <div class="field" id="field-name">
+            <label for="in-name">姓名 <span class="req">*</span></label>
+            <input type="text" id="in-name" placeholder="请输入姓名" autocomplete="name" />
+            <div class="err">请先填写姓名再开始考试，姓名会写入你的 Word 答卷。</div>
+          </div>
+          <div class="field">
+            <label for="in-id">科室 / 工号 <span class="opt-note">（选填）</span></label>
+            <input type="text" id="in-id" placeholder="如：急诊科 / 工号" />
+          </div>
+          <button class="btn btn-primary" id="btn-start" type="button">开始考试</button>
+        </div>
+      </section>
+
+      <!-- 考试页 -->
+      <section class="view" id="view-exam">
+        <div class="exam-head">
+          <div class="row">
+            <span class="who">考生：<b id="head-name"></b></span>
+            <span class="clock" id="head-clock">00:00</span>
+            <span class="stat">已答 <b id="head-done">0</b>/50</span>
+            <button class="card-toggle" id="btn-sheet" type="button">答题卡</button>
+          </div>
+          <div class="pbar"><i id="head-bar"></i></div>
+          <div class="sheet" id="sheet"></div>
+        </div>
+        <div id="exam-body"></div>
+        <div class="submit-bar">
+          <div class="inner">
+            <span class="left">已完成 <b id="bar-done">0</b> / 50 题</span>
+            <button class="btn btn-primary" id="btn-submit" type="button">交卷</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 结果页 -->
+      <section class="view" id="view-result">
+        <div class="card score-card">
+          <div class="score-num"><span id="res-score">0</span><small> / 100 分</small></div>
+          <div class="score-sub" id="res-meta"></div>
+          <div class="sec-scores" id="res-sections"></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-primary" id="btn-word" type="button">导出 Word 答卷</button>
+        </div>
+        <p class="hint">导出的 Word 包含姓名、总分和每道题的作答与正确答案，请发回给考试组织者汇总。<br>如果点了导出没有下载（微信等 App 内打开时常见），下方会出现答卷全文，点「复制答卷全文」粘贴到 Word / WPS 里即可，内容完全一样。</p>
+        <div class="card" id="export-card" style="display:none">
+          <h2>答卷全文（下载没成功时用这个）</h2>
+          <p style="margin:0 0 10px;font-size:14px;color:var(--ink-2)">点下面的按钮复制全文，再打开 Word / WPS 新建文档粘贴保存，发回给考试组织者即可。</p>
+          <textarea id="export-text" readonly></textarea>
+          <div class="actions" style="margin-top:12px">
+            <button class="btn btn-primary" id="btn-copy" type="button">复制答卷全文</button>
+            <button class="btn btn-ghost" id="btn-word2" type="button">再试一次下载 Word</button>
+          </div>
+          <p class="hint" id="copy-note" style="text-align:left;margin-left:0"></p>
+        </div>
+        <div class="filter-row">
+          <button type="button" id="flt-all" class="on">全部题目</button>
+          <button type="button" id="flt-wrong">只看错题</button>
+        </div>
+        <div id="review-body"></div>
+      </section>
+    </div>
+
+    <!-- 交卷确认弹窗 -->
+    <div class="modal-mask" id="modal-mask">
+      <div class="modal">
+        <h3 id="modal-title">确认交卷？</h3>
+        <p id="modal-text"></p>
+        <div class="m-btns">
+          <button class="btn btn-danger" id="modal-ok" type="button">确认交卷</button>
+          <button class="btn btn-ghost" id="modal-cancel" type="button">继续答题</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      "use strict";
+      /* ================= 题库（答案按试卷参考答案录入） ================= */
+      var SINGLE = [
+        { q: "高级心血管生命支持（ACLS）中，成人心脏骤停，除颤后下一步优先操作是（）", o: ["立即评估脉搏", "继续胸外按压", "给药肾上腺素", "做 1 分钟人工呼吸"], a: "B" },
+        { q: "重症患者早期康复启动时机，正确的是（）", o: ["生命体征稳定、无康复禁忌尽早启动", "必须等转出 ICU 后再开始", "必须患者完全清醒才能开展", "血流动力学不稳定也可强行被动活动"], a: "A" },
+        { q: "桡动脉采血前 Allen 试验主要评估（）", o: ["静脉回流情况", "尺动脉侧支循环情况", "手部感觉功能", "有无周围神经损伤"], a: "B" },
+        { q: "识别致命性心律失常，下列哪一项属于可除颤心律（）", o: ["窦性心动过缓", "室颤 / 无脉室速", "三度房室传导阻滞", "房性早搏"], a: "B" },
+        { q: "经鼻高流量氧疗（HFNC）不具备的特点是（）", o: ["加温湿化", "可精准调控氧浓度", "产生气道正压效应", "等同于无创呼吸机通气"], a: "D" },
+        { q: "无创呼吸机使用中，患者出现严重烦躁、呼吸困难加重，首要评估（）", o: ["机器故障", "气道通畅性、人机同步情况", "直接给予镇静", "立即调高压力"], a: "B" },
+        { q: "动脉采血完成后，穿刺点正确按压方式为（）", o: ["轻柔揉搓穿刺处", "垂直持续加压止血，禁止揉搓", "止血贴贴好即可不用按压", "按压 10 秒即可"], a: "B" },
+        { q: "急诊和家属沟通，面对坏消息优先原则（）", o: ["快速说完结果，让家属自行消化", "先建立共情，告知事实，同步支持", "先讲一堆专业医学术语", "直接告知预后差，不做解释"], a: "B" },
+        { q: "鼻导管吸氧，成人常规最大安全流量一般不超过（）", o: ["3L/min", "6L/min", "10L/min", "15L/min"], a: "B" },
+        { q: "ACLS 团队复苏中，团队领导者主要职责是（）", o: ["全程做胸外按压", "统筹分工、判断节律、下达指令、复盘", "只负责给药", "只负责记录时间"], a: "B" },
+        { q: "成人心脏骤停 ACLS 流程中肾上腺素推荐给药间隔为（）", o: ["1～2 分钟", "3～5 分钟", "6～8 分钟", "8～10 分钟"], a: "B" },
+        { q: "重症早期康复中，以下哪项不属于早期康复内容（）", o: ["床上体位摆放", "四肢被动活动", "呼吸功能训练", "高强度跑步训练"], a: "D" },
+        { q: "动脉血气标本中混入大量空气，结果最可能出现（）", o: ["PaO₂偏高、PaCO₂偏低", "PaO₂偏低、PaCO₂偏高", "无任何影响", "pH 一定下降"], a: "A" },
+        { q: "持续性有症状的严重心动过缓伴低血压，首选药物（）", o: ["肾上腺素", "阿托品", "利多卡因", "胺碘酮"], a: "B" },
+        { q: "普通面罩吸氧，适合氧流量范围一般为（）", o: ["1～2L/min", "5～8L/min", "10～15L/min", "＞15L/min"], a: "B" },
+        { q: "团队复苏中“闭环沟通”指（）", o: ["下达指令，执行者复述确认，反馈完成情况", "只组长说话，其他人不发言", "做完操作再汇报", "书面记录即可，无需口头确认"], a: "A" },
+        { q: "无创通气的禁忌症不包括（）", o: ["心跳呼吸骤停", "面部严重创伤畸形", "大量上消化道出血", "轻度 Ⅰ 型呼衰、意识清楚"], a: "D" },
+        { q: "心电图提示心室静止，复苏核心措施是（）", o: ["反复除颤", "持续高质量胸外按压 + 药物", "立即电复律", "优先给予利多卡因"], a: "B" },
+        { q: "急诊人文关怀沟通，合适环境选择（）", o: ["嘈杂抢救大厅当众沟通", "相对安静、私密的谈话间", "走廊人流处", "多人围观时告知坏消息"], a: "B" },
+        { q: "储氧面罩主要优势是（）", o: ["氧浓度更高，适合短期纠正严重低氧", "适合长期居家低流量吸氧", "完全不会发生二氧化碳潴留", "患者佩戴舒适度优于鼻导管"], a: "A" }
+      ];
+      var MULTI = [
+        { q: "ACLS 团队复苏分工角色包含（）", o: ["胸外按压者", "气道管理者", "给药者", "记录计时员", "团队组长"], a: "ABCDE" },
+        { q: "重症早期康复获益包括（）", o: ["预防 ICU 获得性衰弱", "改善呼吸功能", "减少深静脉血栓、压疮风险", "缩短住院时间"], a: "ABCD" },
+        { q: "动脉采血前需要评估内容（）", o: ["Allen 试验结果（桡动脉）", "凝血功能、出血风险", "穿刺部位皮肤情况", "有无动脉痉挛史"], a: "ABCD" },
+        { q: "属于需要紧急处置的致命心电图 / 危急情况（）", o: ["无脉室速、心室颤动", "持续性有症状心动过缓伴低血压", "快速房颤伴血流动力学不稳定", "无症状偶发房早"], a: "ABC" },
+        { q: "氧疗方式包含以下哪些（）", o: ["鼻导管吸氧", "普通面罩吸氧", "储氧面罩", "经鼻高流量氧疗", "无创正压通气"], a: "ABCDE" },
+        { q: "高质量胸外按压要点包含（）", o: ["足够深度、频率", "尽量减少按压中断", "胸廓充分回弹", "避免过度通气"], a: "ABCD" },
+        { q: "动脉血气标本采集后正确处理要求（）", o: ["排尽气泡", "隔绝空气密封", "及时送检，必要时低温保存", "不用标记吸氧浓度"], a: "ABC" },
+        { q: "经鼻高流量氧疗优势包括（）", o: ["加温湿化，耐受性好", "可精准调节 FiO₂", "产生一定呼气末正压效应", "不影响患者说话、进食"], a: "ABCD" },
+        { q: "急诊与家属沟通不良预后时，应做到（）", o: ["尊重家属知情权", "共情情绪，耐心倾听疑问", "用通俗语言解释病情", "给予后续支持方案"], a: "ABCD" },
+        { q: "重症早期康复的禁忌情况包括（）", o: ["血流动力学极不稳定", "新发高危骨折未固定", "活动性大出血", "病情稳定，可配合活动"], a: "ABC" }
+      ];
+      var JUDGE = [
+        { q: "团队复苏时，只需要执行者操作，不需要沟通和闭环确认。", a: "F" },
+        { q: "重症早期康复包含被动活动、主动训练、呼吸训练、离床活动等。", a: "T" },
+        { q: "动脉血气标本采集后无需隔绝空气，直接送检即可。", a: "F" },
+        { q: "心室静止属于不可除颤心律，重点是持续高质量按压 + 药物。", a: "T" },
+        { q: "无创呼吸机可以替代气管插管，所有呼吸衰竭患者都首选无创。", a: "F" },
+        { q: "急诊人文沟通中，要重视家属情绪，尊重知情权。", a: "T" },
+        { q: "Allen 试验阳性提示尺动脉代偿差，不建议该侧桡动脉穿刺采血。", a: "T" },
+        { q: "储氧面罩可以提供更高氧浓度，适合严重低氧患者短期使用。", a: "T" },
+        { q: "识别心电图危急值，发现后应第一时间通知医师，同时监护、评估患者生命体征。", a: "T" },
+        { q: "高流量氧疗流量越高越好，不用评估患者耐受和二氧化碳潴留风险。", a: "F" },
+        { q: "心脏骤停抢救过程中，优先保证按压质量，不要频繁中断看心电。", a: "T" },
+        { q: "重症患者只要还在监护室，就一律不能开展康复活动。", a: "F" },
+        { q: "动脉采血后如按压不当，可能出现血肿、假性动脉瘤。", a: "T" },
+        { q: "无脉电活动属于可除颤心律，应立即除颤。", a: "F" },
+        { q: "鼻导管吸氧流量过高，会造成鼻腔干燥、刺激不适。", a: "T" },
+        { q: "无创通气时，应定时评估人机配合、腹胀、面部压伤等不良反应。", a: "T" },
+        { q: "复苏记录员只需要记录给药时间，不用记录心律变化、除颤时间。", a: "F" },
+        { q: "氧疗时，同一患者病情变化后需要重新评估氧疗方案。", a: "T" },
+        { q: "发现致命性心电图危急值，先登记，等有空再通知医生。", a: "F" },
+        { q: "早期康复有助于改善重症患者远期活动能力。", a: "T" }
+      ];
+      var SECTIONS = [
+        { key: "s", name: "一、单选题", short: "单选题", pts: 2, items: SINGLE, type: "single" },
+        { key: "m", name: "二、多选题", short: "多选题", pts: 3, items: MULTI, type: "multi" },
+        { key: "j", name: "三、判断题", short: "判断题", pts: 1.5, items: JUDGE, type: "judge" }
+      ];
+      var TOTAL_Q = 50;
+      var LETTERS = ["A", "B", "C", "D", "E"];
+
+      var state = {
+        name: "", idInfo: "", startedAt: null, timer: null, elapsed: 0,
+        answers: {}, result: null, submittedAt: null, filter: "all"
+      };
+
+      function $(id) { return document.getElementById(id); }
+      function esc(s) {
+        return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+      function fmtNum(n) { return (Math.round(n * 10) / 10).toString().replace(/\.0$/, ""); }
+      function pad2(n) { return (n < 10 ? "0" : "") + n; }
+      function fmtClock(sec) { return pad2(Math.floor(sec / 60)) + ":" + pad2(sec % 60); }
+      function fmtDateTime(d) {
+        return d.getFullYear() + "-" + pad2(d.getMonth() + 1) + "-" + pad2(d.getDate()) + " " +
+          pad2(d.getHours()) + ":" + pad2(d.getMinutes()) + ":" + pad2(d.getSeconds());
+      }
+      function showView(id) {
+        var views = document.querySelectorAll(".view");
+        for (var i = 0; i < views.length; i++) views[i].classList.remove("on");
+        $(id).classList.add("on");
+        window.scrollTo(0, 0);
+      }
+
+      /* ================= 渲染试卷 ================= */
+      function renderExam() {
+        var html = "";
+        SECTIONS.forEach(function (sec) {
+          var total = sec.items.length * sec.pts;
+          html += '<div class="sec-title"><h2>' + sec.name + '</h2><span>' +
+            sec.items.length + ' 题 · 每题 ' + fmtNum(sec.pts) + ' 分 · 共 ' + fmtNum(total) + ' 分</span></div>';
+          if (sec.type === "multi") {
+            html += '<p style="margin:-4px 2px 12px;font-size:13.5px;color:var(--ink-2)">多选、少选、错选均不得分</p>';
+          }
+          sec.items.forEach(function (item, idx) {
+            var qid = sec.key + (idx + 1);
+            html += '<div class="q" id="q-' + qid + '">';
+            html += '<div class="q-head"><span class="q-no">' + (idx + 1) + '</span>' +
+              '<span class="q-stem">' + esc(item.q) + '</span>' +
+              '<span class="q-type">' + sec.short + ' · ' + fmtNum(sec.pts) + ' 分</span></div>';
+            if (sec.type === "judge") {
+              html += '<div class="opts-judge">' +
+                '<label class="opt judge"><input type="radio" name="' + qid + '" value="T"><span class="mark" style="color:var(--ok)">√</span><span class="t">正确</span></label>' +
+                '<label class="opt judge"><input type="radio" name="' + qid + '" value="F"><span class="mark" style="color:var(--bad)">×</span><span class="t">错误</span></label>' +
+                '</div>';
+            } else {
+              var inputType = sec.type === "multi" ? "checkbox" : "radio";
+              item.o.forEach(function (opt, oi) {
+                html += '<label class="opt"><input type="' + inputType + '" name="' + qid + '" value="' + LETTERS[oi] + '">' +
+                  '<span class="k">' + LETTERS[oi] + '</span><span class="t">' + esc(opt) + '</span></label>';
+              });
+            }
+            html += '</div>';
+          });
+        });
+        $("exam-body").innerHTML = html;
+        renderSheet();
+      }
+
+      function renderSheet() {
+        var html = "";
+        SECTIONS.forEach(function (sec) {
+          html += "<h3>" + sec.name + "</h3><div class=\"chips\">";
+          sec.items.forEach(function (item, idx) {
+            var qid = sec.key + (idx + 1);
+            html += '<button type="button" class="chip" data-goto="' + qid + '" id="chip-' + qid + '">' + (idx + 1) + "</button>";
+          });
+          html += "</div>";
+        });
+        $("sheet").innerHTML = html;
+        var chips = $("sheet").querySelectorAll("[data-goto]");
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].addEventListener("click", function () {
+            var el = $("q-" + this.getAttribute("data-goto"));
+            if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+          });
+        }
+      }
+
+      function collectAnswers() {
+        var ans = {};
+        SECTIONS.forEach(function (sec) {
+          sec.items.forEach(function (item, idx) {
+            var qid = sec.key + (idx + 1);
+            var inputs = document.querySelectorAll('input[name="' + qid + '"]:checked');
+            var vals = [];
+            for (var i = 0; i < inputs.length; i++) vals.push(inputs[i].value);
+            vals.sort();
+            ans[qid] = vals.join("");
+          });
+        });
+        return ans;
+      }
+
+      function answeredCount(ans) {
+        var n = 0;
+        for (var k in ans) if (ans[k]) n++;
+        return n;
+      }
+
+      function refreshProgress() {
+        var ans = collectAnswers();
+        state.answers = ans;
+        var n = answeredCount(ans);
+        $("head-done").textContent = n;
+        $("bar-done").textContent = n;
+        $("head-bar").style.width = (n / TOTAL_Q * 100) + "%";
+        for (var k in ans) {
+          var chip = $("chip-" + k);
+          if (chip) chip.classList.toggle("done", !!ans[k]);
+        }
+      }
+
+      /* ================= 开始 / 计时 ================= */
+      function startExam() {
+        var name = $("in-name").value.trim();
+        if (!name) {
+          $("field-name").classList.add("invalid");
+          $("in-name").focus();
+          return;
+        }
+        $("field-name").classList.remove("invalid");
+        state.name = name;
+        state.idInfo = $("in-id").value.trim();
+        state.answers = {};
+        state.result = null;
+        state.elapsed = 0;
+        $("head-name").textContent = name;
+        $("head-clock").textContent = "00:00";
+        renderExam();
+        refreshProgress();
+        showView("view-exam");
+        state.startedAt = new Date();
+        if (state.timer) clearInterval(state.timer);
+        state.timer = setInterval(function () {
+          state.elapsed++;
+          $("head-clock").textContent = fmtClock(state.elapsed);
+        }, 1000);
+      }
+
+      /* ================= 判分 ================= */
+      function grade() {
+        var ans = collectAnswers();
+        state.answers = ans;
+        var detail = [];
+        var totalScore = 0;
+        SECTIONS.forEach(function (sec) {
+          var secScore = 0, secRight = 0;
+          sec.items.forEach(function (item, idx) {
+            var qid = sec.key + (idx + 1);
+            var user = ans[qid] || "";
+            var right = user === item.a;
+            var got = right ? sec.pts : 0;
+            secScore += got;
+            if (right) secRight++;
+            detail.push({
+              qid: qid, sec: sec, no: idx + 1, item: item,
+              user: user, right: right, got: got
+            });
+          });
+          totalScore += secScore;
+          detail["sec_" + sec.key] = { score: secScore, right: secRight, total: sec.items.length * sec.pts, count: sec.items.length };
+        });
+        return { total: totalScore, detail: detail };
+      }
+
+      function answerText(sec, item, val) {
+        if (!val) return "未作答";
+        if (sec.type === "judge") return val === "T" ? "√ 正确" : "× 错误";
+        var parts = [];
+        for (var i = 0; i < val.length; i++) {
+          var oi = LETTERS.indexOf(val[i]);
+          parts.push(val[i] + ". " + (oi >= 0 ? item.o[oi] : ""));
+        }
+        return parts.join("；");
+      }
+
+      function submitExam() {
+        if (state.timer) { clearInterval(state.timer); state.timer = null; }
+        state.submittedAt = new Date();
+        state.result = grade();
+        renderResult();
+        showView("view-result");
+      }
+
+      function renderResult() {
+        var r = state.result;
+        $("res-score").textContent = fmtNum(r.total);
+        var meta = "考生：" + state.name;
+        if (state.idInfo) meta += " · " + state.idInfo;
+        meta += "<br>交卷时间：" + fmtDateTime(state.submittedAt) + " · 用时 " + fmtClock(state.elapsed);
+        var rightTotal = 0;
+        r.detail.forEach(function (d) { if (d.right) rightTotal++; });
+        meta += " · 答对 " + rightTotal + " / " + TOTAL_Q + " 题";
+        $("res-meta").innerHTML = esc(meta).replace(/&lt;br&gt;/g, "<br>");
+
+        var sh = "";
+        SECTIONS.forEach(function (sec) {
+          var s = r.detail["sec_" + sec.key];
+          var pct = s.total ? (s.score / s.total * 100) : 0;
+          sh += '<div class="sec-score"><div class="lab"><span>' + sec.name +
+            '（答对 ' + s.right + '/' + s.count + ' 题）</span><b>' + fmtNum(s.score) + ' / ' + fmtNum(s.total) + ' 分</b></div>' +
+            '<div class="bar"><i style="width:' + pct + '%"></i></div></div>';
+        });
+        $("res-sections").innerHTML = sh;
+        renderReview();
+      }
+
+      function renderReview() {
+        var r = state.result;
+        var html = "";
+        var shown = 0;
+        r.detail.forEach(function (d) {
+          if (state.filter === "wrong" && d.right) return;
+          shown++;
+          html += '<div class="rev">';
+          html += '<div class="r-head"><span class="badge ' + (d.right ? "ok" : "bad") + '">' +
+            (d.right ? "✓ 答对 +" + fmtNum(d.got) : "✗ 答错 0") + '</span>' +
+            '<span class="r-stem">' + d.sec.short + "第 " + d.no + " 题：" + esc(d.item.q) + "</span></div>";
+          if (d.sec.type !== "judge") {
+            html += '<div class="r-opts">';
+            d.item.o.forEach(function (opt, oi) {
+              var L = LETTERS[oi];
+              var cls = "";
+              if (d.item.a.indexOf(L) >= 0) cls = "right";
+              else if (d.user.indexOf(L) >= 0) cls = "mine";
+              var tag = "";
+              if (d.item.a.indexOf(L) >= 0) tag += "（正确答案）";
+              if (d.user.indexOf(L) >= 0 && d.item.a.indexOf(L) < 0) tag += "（你的选择）";
+              html += "<div class=\"" + cls + "\">" + L + ". " + esc(opt) + tag + "</div>";
+            });
+            html += "</div>";
+          }
+          html += '<div class="r-ans"><span class="ua ' + (d.right ? "" : "bad-t") + '">你的答案：' +
+            esc(d.user ? answerText(d.sec, d.item, d.user) : "未作答") + '</span>' +
+            '<span class="ca">正确答案：' + esc(answerText(d.sec, d.item, d.item.a)) + "</span></div>";
+          html += "</div>";
+        });
+        if (!shown) html = '<div class="empty-note">全部答对，没有错题。</div>';
+        $("review-body").innerHTML = html;
+      }
+
+      /* ================= 导出 Word ================= */
+      function buildWordHtml() {
+        var r = state.result;
+        var css = "body{font-family:'Microsoft YaHei',SimSun,sans-serif;font-size:11pt;line-height:1.7;color:#000}" +
+          "h1{font-size:18pt;text-align:center;margin:6pt 0 2pt}" +
+          "h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1pt solid #999;padding-bottom:3pt}" +
+          ".c{text-align:center;color:#444;font-size:10.5pt;margin:0 0 10pt}" +
+          "table{border-collapse:collapse;width:100%;margin:8pt 0}" +
+          "td,th{border:0.5pt solid #888;padding:4pt 7pt;font-size:10.5pt}" +
+          ".q{margin:10pt 0 4pt;font-weight:bold}" +
+          ".o{margin:1pt 0 1pt 14pt;color:#333}" +
+          ".a{margin:2pt 0 8pt 14pt}" +
+          ".bad{color:#b00000;font-weight:bold}.ok{color:#0a6b2d;font-weight:bold}";
+        var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
+          '<head><meta charset="utf-8"><title>答卷</title><style>' + css + "</style></head><body>";
+        h += "<h1>山一大二附院急诊专科护士培训考核试题 · 答卷</h1>";
+        h += '<p class="c">山东第一医科大学第二附属医院 急诊医学科<br>培训内容：ACLS 团队复苏、重症早期康复、动脉采血、致命心电图识别、医患沟通、氧疗工作坊</p>';
+        h += "<table><tr><th>姓名</th><td>" + esc(state.name) + "</td><th>科室 / 工号</th><td>" + esc(state.idInfo || "—") + "</td></tr>" +
+          "<tr><th>总分</th><td><b>" + fmtNum(r.total) + " 分</b>（满分 100 分）</td><th>用时</th><td>" + fmtClock(state.elapsed) + "</td></tr>" +
+          "<tr><th>交卷时间</th><td colspan=\"3\">" + fmtDateTime(state.submittedAt) + "</td></tr></table>";
+        h += "<table><tr><th>题型</th><th>得分</th><th>满分</th><th>答对题数</th></tr>";
+        SECTIONS.forEach(function (sec) {
+          var s = r.detail["sec_" + sec.key];
+          h += "<tr><td>" + sec.name + "</td><td>" + fmtNum(s.score) + "</td><td>" + fmtNum(s.total) + "</td><td>" + s.right + " / " + s.count + "</td></tr>";
+        });
+        h += "</table>";
+        SECTIONS.forEach(function (sec) {
+          h += "<h2>" + sec.name + "（每题 " + fmtNum(sec.pts) + " 分）</h2>";
+          r.detail.forEach(function (d) {
+            if (d.sec !== sec) return;
+            h += '<p class="q">' + d.no + ". " + esc(d.item.q) + "</p>";
+            if (sec.type !== "judge") {
+              d.item.o.forEach(function (opt, oi) {
+                h += '<p class="o">' + LETTERS[oi] + ". " + esc(opt) + "</p>";
+              });
+            }
+            h += '<p class="a">考生答案：<span class="' + (d.right ? "ok" : "bad") + '">' +
+              esc(d.user ? answerText(sec, d.item, d.user) : "未作答") + "</span>　正确答案：" +
+              esc(answerText(sec, d.item, d.item.a)) + "　结果：" +
+              (d.right ? '<span class="ok">✓ 答对（+' + fmtNum(d.got) + " 分）</span>" : '<span class="bad">✗ 答错（0 分）</span>') + "</p>";
+          });
+        });
+        h += "</body></html>";
+        return h;
+      }
+
+      function buildWordText() {
+        var r = state.result;
+        var lines = [];
+        lines.push("山一大二附院急诊专科护士培训考核试题 · 答卷");
+        lines.push("山东第一医科大学第二附属医院 急诊医学科");
+        lines.push("培训内容：ACLS 团队复苏、重症早期康复、动脉采血、致命心电图识别、医患沟通、氧疗工作坊");
+        lines.push("");
+        lines.push("姓名：" + state.name);
+        lines.push("科室 / 工号：" + (state.idInfo || "—"));
+        lines.push("总分：" + fmtNum(r.total) + " 分（满分 100 分）");
+        lines.push("用时：" + fmtClock(state.elapsed));
+        lines.push("交卷时间：" + fmtDateTime(state.submittedAt));
+        lines.push("");
+        SECTIONS.forEach(function (sec) {
+          var s = r.detail["sec_" + sec.key];
+          lines.push(sec.name + "：得分 " + fmtNum(s.score) + " / " + fmtNum(s.total) + " 分，答对 " + s.right + " / " + s.count + " 题");
+        });
+        SECTIONS.forEach(function (sec) {
+          lines.push("");
+          lines.push("======== " + sec.name + "（每题 " + fmtNum(sec.pts) + " 分）========");
+          r.detail.forEach(function (d) {
+            if (d.sec !== sec) return;
+            lines.push("");
+            lines.push(d.no + ". " + d.item.q);
+            if (sec.type !== "judge") {
+              d.item.o.forEach(function (opt, oi) {
+                lines.push("   " + LETTERS[oi] + ". " + opt);
+              });
+            }
+            lines.push("   考生答案：" + (d.user ? answerText(sec, d.item, d.user) : "未作答"));
+            lines.push("   正确答案：" + answerText(sec, d.item, d.item.a));
+            lines.push("   结果：" + (d.right ? "答对（+" + fmtNum(d.got) + " 分）" : "答错（0 分）"));
+          });
+        });
+        return lines.join("\n");
+      }
+
+      function tryDownloadWord() {
+        try {
+          var html = buildWordHtml();
+          var blob = new Blob(["\ufeff" + html], { type: "application/msword" });
+          var url = URL.createObjectURL(blob);
+          var a = document.createElement("a");
+          var safeName = state.name.replace(/[\\/:*?"<>|]/g, "");
+          a.href = url;
+          a.download = safeName + "_急诊专科护士培训考核答卷.doc";
+          a.rel = "noopener";
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+          return true;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function exportWord() {
+        /* 微信等 App 内置浏览器会拦截网页下载，所以无论下载是否触发，
+           都把答卷全文显示出来，保证考生总能用「复制全文」交卷。 */
+        tryDownloadWord();
+        var card = $("export-card");
+        $("export-text").value = buildWordText();
+        $("copy-note").textContent = "";
+        card.style.display = "block";
+        card.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+
+      function copyExportText() {
+        var ta = $("export-text");
+        var note = $("copy-note");
+        function done() { note.textContent = "已复制。打开 Word / WPS 新建文档，粘贴后保存，再发回给考试组织者即可。"; }
+        function fallback() {
+          ta.focus();
+          ta.select();
+          var ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          if (ok) done();
+          else note.textContent = "自动复制没成功：请长按（或右键）上面的文本，全选后手动复制。";
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(ta.value).then(done, fallback);
+        } else {
+          fallback();
+        }
+      }
+
+      /* ================= 事件绑定 ================= */
+      $("btn-start").addEventListener("click", startExam);
+      $("in-name").addEventListener("keydown", function (e) { if (e.key === "Enter") startExam(); });
+      $("in-id").addEventListener("keydown", function (e) { if (e.key === "Enter") startExam(); });
+
+      $("btn-sheet").addEventListener("click", function () {
+        $("sheet").classList.toggle("on");
+      });
+
+      $("exam-body").addEventListener("change", function (e) {
+        var input = e.target;
+        if (!input || (input.type !== "radio" && input.type !== "checkbox")) return;
+        var group = document.querySelectorAll('input[name="' + input.name + '"]');
+        for (var i = 0; i < group.length; i++) {
+          var lab = group[i].closest("label");
+          if (lab) lab.classList.toggle("sel", group[i].checked);
+        }
+        var qcard = $("q-" + input.name);
+        if (qcard) qcard.classList.remove("unanswered-flash");
+        refreshProgress();
+      });
+
+      $("btn-submit").addEventListener("click", function () {
+        var ans = collectAnswers();
+        var left = TOTAL_Q - answeredCount(ans);
+        if (left > 0) {
+          $("modal-title").textContent = "还有 " + left + " 题未作答";
+          $("modal-text").textContent = "未作答的题目按 0 分计。注意：每人仅有一次考试机会，交卷后不能修改答案，也不能重新考试。确认现在交卷，还是回去继续答题？";
+        } else {
+          $("modal-title").textContent = "确认交卷？";
+          $("modal-text").textContent = "50 题已全部作答。交卷后将立即判分。注意：每人仅有一次考试机会，交卷后不能再修改答案，也不能重新考试。";
+        }
+        $("modal-mask").classList.add("on");
+      });
+      $("modal-cancel").addEventListener("click", function () {
+        $("modal-mask").classList.remove("on");
+        var ans = collectAnswers();
+        for (var k in ans) {
+          if (!ans[k]) {
+            var el = $("q-" + k);
+            if (el) {
+              el.scrollIntoView({ behavior: "smooth", block: "start" });
+              el.classList.add("unanswered-flash");
+            }
+            break;
+          }
+        }
+      });
+      $("modal-ok").addEventListener("click", function () {
+        $("modal-mask").classList.remove("on");
+        submitExam();
+      });
+      $("modal-mask").addEventListener("click", function (e) {
+        if (e.target === this) this.classList.remove("on");
+      });
+
+      $("btn-word").addEventListener("click", exportWord);
+      $("btn-word2").addEventListener("click", function () { tryDownloadWord(); });
+      $("btn-copy").addEventListener("click", copyExportText);
+      $("flt-all").addEventListener("click", function () {
+        state.filter = "all";
+        this.classList.add("on");
+        $("flt-wrong").classList.remove("on");
+        renderReview();
+      });
+      $("flt-wrong").addEventListener("click", function () {
+        state.filter = "wrong";
+        this.classList.add("on");
+        $("flt-all").classList.remove("on");
+        renderReview();
+      });
+    </script>
+</body>
+</html>

@@ -378,16 +378,21 @@
           <div class="sec-scores" id="res-sections"></div>
         </div>
         <div class="actions">
-          <button class="btn btn-primary" id="btn-word" type="button">导出 Word 答卷</button>
+          <button class="btn btn-primary" id="btn-word" type="button">导出 Word 答卷（.docx）</button>
         </div>
-        <p class="hint">导出的 Word 包含姓名、总分和每道题的作答与正确答案，请发回给考试组织者汇总。<br>如果点了导出没有下载（微信等 App 内打开时常见），下方会出现答卷全文，点「复制答卷全文」粘贴到 Word / WPS 里即可，内容完全一样。</p>
+        <p class="hint">导出的是真正的 Word 文档（.docx），包含姓名、总分和每道题的作答与正确答案，在微信里点开就能看，下载后请发回给考试组织者汇总。<br>点导出后，下方会出现答卷文档的打开入口；微信里如果没自动下载，点入口按钮即可打开 / 保存文档。</p>
         <div class="card" id="export-card" style="display:none">
-          <h2>答卷全文（下载没成功时用这个）</h2>
+          <h2>答卷文档</h2>
+          <p id="wx-note" style="display:none;margin:0 0 10px;font-size:14px;color:var(--ink-2)">你正在微信里打开本页：点下面的「打开 / 保存答卷文档」，文档会下载到手机上，点开就能看，再转发给考试组织者即可。如果点了没有反应，点微信右上角「···」，选「在浏览器打开」，再回来点导出。</p>
+          <div class="actions" style="margin-top:0">
+            <a class="btn btn-primary" id="dl-link" href="#" style="display:none">打开 / 保存答卷文档（.docx）</a>
+            <button class="btn btn-ghost" id="btn-word2" type="button">重新生成文档</button>
+          </div>
+          <h2 style="margin-top:22px">答卷全文（文档打不开时用这个）</h2>
           <p style="margin:0 0 10px;font-size:14px;color:var(--ink-2)">点下面的按钮复制全文，再打开 Word / WPS 新建文档粘贴保存，发回给考试组织者即可。</p>
           <textarea id="export-text" readonly></textarea>
           <div class="actions" style="margin-top:12px">
             <button class="btn btn-primary" id="btn-copy" type="button">复制答卷全文</button>
-            <button class="btn btn-ghost" id="btn-word2" type="button">再试一次下载 Word</button>
           </div>
           <p class="hint" id="copy-note" style="text-align:left;margin-left:0"></p>
         </div>
@@ -720,49 +725,122 @@
       }
 
       /* ================= 导出 Word ================= */
-      function buildWordHtml() {
+      /* ---------- 生成真正的 .docx（OOXML）文件 ----------
+         旧版导出的是改了后缀的 HTML 假 .doc，微信自带文档查看器打不开；
+         这里按 Word 的 OOXML 格式打包出真正的 .docx，微信 / WPS / Word 都能直接打开。 */
+      function xrun(text, opts) {
+        opts = opts || {};
+        var rpr = '<w:rFonts w:ascii="Calibri" w:hAnsi="Calibri" w:eastAsia="Microsoft YaHei"/>';
+        if (opts.b) rpr += "<w:b/>";
+        if (opts.sz) rpr += '<w:sz w:val="' + opts.sz + '"/>';
+        if (opts.color) rpr += '<w:color w:val="' + opts.color + '"/>';
+        return "<w:r><w:rPr>" + rpr + '</w:rPr><w:t xml:space="preserve">' + esc(text) + "</w:t></w:r>";
+      }
+      function xpara(runs, center) {
+        return "<w:p><w:pPr>" + (center ? '<w:jc w:val="center"/>' : "") +
+          '<w:spacing w:after="90" w:line="360" w:lineRule="auto"/></w:pPr>' + runs + "</w:p>";
+      }
+      function buildDocumentXml() {
         var r = state.result;
-        var css = "body{font-family:'Microsoft YaHei',SimSun,sans-serif;font-size:11pt;line-height:1.7;color:#000}" +
-          "h1{font-size:18pt;text-align:center;margin:6pt 0 2pt}" +
-          "h2{font-size:13pt;margin:16pt 0 6pt;border-bottom:1pt solid #999;padding-bottom:3pt}" +
-          ".c{text-align:center;color:#444;font-size:10.5pt;margin:0 0 10pt}" +
-          "table{border-collapse:collapse;width:100%;margin:8pt 0}" +
-          "td,th{border:0.5pt solid #888;padding:4pt 7pt;font-size:10.5pt}" +
-          ".q{margin:10pt 0 4pt;font-weight:bold}" +
-          ".o{margin:1pt 0 1pt 14pt;color:#333}" +
-          ".a{margin:2pt 0 8pt 14pt}" +
-          ".bad{color:#b00000;font-weight:bold}.ok{color:#0a6b2d;font-weight:bold}";
-        var h = '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">' +
-          '<head><meta charset="utf-8"><title>答卷</title><style>' + css + "</style></head><body>";
-        h += "<h1>山一大二附院急诊专科护士培训考核试题 · 答卷</h1>";
-        h += '<p class="c">山东第一医科大学第二附属医院 急诊医学科<br>培训内容：ACLS 团队复苏、重症早期康复、动脉采血、致命心电图识别、医患沟通、氧疗工作坊</p>';
-        h += "<table><tr><th>姓名</th><td>" + esc(state.name) + "</td><th>科室 / 工号</th><td>" + esc(state.idInfo || "—") + "</td></tr>" +
-          "<tr><th>总分</th><td><b>" + fmtNum(r.total) + " 分</b>（满分 100 分）</td><th>用时</th><td>" + fmtClock(state.elapsed) + "</td></tr>" +
-          "<tr><th>交卷时间</th><td colspan=\"3\">" + fmtDateTime(state.submittedAt) + "</td></tr></table>";
-        h += "<table><tr><th>题型</th><th>得分</th><th>满分</th><th>答对题数</th></tr>";
+        var body = "";
+        body += xpara(xrun("山一大二附院急诊专科护士培训考核试题 · 答卷", { b: true, sz: 36 }), true);
+        body += xpara(xrun("山东第一医科大学第二附属医院 急诊医学科", { sz: 21, color: "444444" }), true);
+        body += xpara(xrun("培训内容：ACLS 团队复苏、重症早期康复、动脉采血、致命心电图识别、医患沟通、氧疗工作坊", { sz: 21, color: "444444" }), true);
+        body += xpara(xrun("姓名：", { b: true }) + xrun(state.name) + xrun("　　科室 / 工号：", { b: true }) + xrun(state.idInfo || "—"));
+        body += xpara(xrun("总分：", { b: true }) + xrun(fmtNum(r.total) + " 分（满分 100 分）") + xrun("　　用时：", { b: true }) + xrun(fmtClock(state.elapsed)));
+        body += xpara(xrun("交卷时间：", { b: true }) + xrun(fmtDateTime(state.submittedAt)));
         SECTIONS.forEach(function (sec) {
           var s = r.detail["sec_" + sec.key];
-          h += "<tr><td>" + sec.name + "</td><td>" + fmtNum(s.score) + "</td><td>" + fmtNum(s.total) + "</td><td>" + s.right + " / " + s.count + "</td></tr>";
+          body += xpara(xrun(sec.name + "：得分 " + fmtNum(s.score) + " / " + fmtNum(s.total) + " 分，答对 " + s.right + " / " + s.count + " 题"));
         });
-        h += "</table>";
         SECTIONS.forEach(function (sec) {
-          h += "<h2>" + sec.name + "（每题 " + fmtNum(sec.pts) + " 分）</h2>";
+          body += xpara(xrun(sec.name + "（每题 " + fmtNum(sec.pts) + " 分）", { b: true, sz: 26 }));
           r.detail.forEach(function (d) {
             if (d.sec !== sec) return;
-            h += '<p class="q">' + d.no + ". " + esc(d.item.q) + "</p>";
+            body += xpara(xrun(d.no + ". " + d.item.q, { b: true }));
             if (sec.type !== "judge") {
               d.item.o.forEach(function (opt, oi) {
-                h += '<p class="o">' + LETTERS[oi] + ". " + esc(opt) + "</p>";
+                body += xpara(xrun("　" + LETTERS[oi] + ". " + opt, { color: "333333" }));
               });
             }
-            h += '<p class="a">考生答案：<span class="' + (d.right ? "ok" : "bad") + '">' +
-              esc(d.user ? answerText(sec, d.item, d.user) : "未作答") + "</span>　正确答案：" +
-              esc(answerText(sec, d.item, d.item.a)) + "　结果：" +
-              (d.right ? '<span class="ok">✓ 答对（+' + fmtNum(d.got) + " 分）</span>" : '<span class="bad">✗ 答错（0 分）</span>') + "</p>";
+            body += xpara(
+              xrun("考生答案：") +
+              xrun(d.user ? answerText(sec, d.item, d.user) : "未作答", { b: true, color: d.right ? "0A6B2D" : "B00000" }) +
+              xrun("　正确答案：") +
+              xrun(answerText(sec, d.item, d.item.a), { b: true, color: "0A6B2D" }) +
+              xrun("　结果：") +
+              xrun(d.right ? "答对（+" + fmtNum(d.got) + " 分）" : "答错（0 分）", { b: true, color: d.right ? "0A6B2D" : "B00000" })
+            );
           });
         });
-        h += "</body></html>";
-        return h;
+        return '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>' +
+          body +
+          '<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="1134" w:right="1134" w:bottom="1134" w:left="1134"/></w:sectPr>' +
+          "</w:body></w:document>";
+      }
+      var CRC_TABLE = null;
+      function crc32(u8) {
+        if (!CRC_TABLE) {
+          CRC_TABLE = [];
+          for (var n = 0; n < 256; n++) {
+            var c = n;
+            for (var k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+            CRC_TABLE[n] = c >>> 0;
+          }
+        }
+        var crc = 0xFFFFFFFF;
+        for (var i = 0; i < u8.length; i++) crc = CRC_TABLE[(crc ^ u8[i]) & 0xFF] ^ (crc >>> 8);
+        return (crc ^ 0xFFFFFFFF) >>> 0;
+      }
+      function zipStore(files) {
+        var enc = new TextEncoder();
+        var chunks = [], centrals = [], offset = 0;
+        function u16(v) { return [v & 0xFF, (v >>> 8) & 0xFF]; }
+        function u32(v) { return [v & 0xFF, (v >>> 8) & 0xFF, (v >>> 16) & 0xFF, (v >>> 24) & 0xFF]; }
+        function pushBytes(u) { chunks.push(u); offset += u.length; }
+        files.forEach(function (f) {
+          var nameB = enc.encode(f.name);
+          var data = enc.encode(f.data);
+          var crc = crc32(data);
+          var localOff = offset;
+          pushBytes(new Uint8Array([].concat(
+            u32(0x04034b50), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+            u32(crc), u32(data.length), u32(data.length), u16(nameB.length), u16(0)
+          )));
+          pushBytes(nameB);
+          pushBytes(data);
+          centrals.push(new Uint8Array([].concat(
+            u32(0x02014b50), u16(20), u16(20), u16(0x0800), u16(0), u16(0), u16(0x21),
+            u32(crc), u32(data.length), u32(data.length), u16(nameB.length),
+            u16(0), u16(0), u16(0), u16(0), u32(0), u32(localOff)
+          )));
+          centrals.push(nameB);
+        });
+        var cdStart = offset;
+        var cdSize = 0;
+        centrals.forEach(function (c) { chunks.push(c); cdSize += c.length; });
+        chunks.push(new Uint8Array([].concat(
+          u32(0x06054b50), u16(0), u16(0), u16(files.length), u16(files.length),
+          u32(cdSize), u32(cdStart), u16(0)
+        )));
+        return chunks;
+      }
+      function buildDocxBlob() {
+        var contentTypes = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>' +
+          '<Default Extension="xml" ContentType="application/xml"/>' +
+          '<Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>';
+        var rels = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
+          '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">' +
+          '<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>';
+        var parts = zipStore([
+          { name: "[Content_Types].xml", data: contentTypes },
+          { name: "_rels/.rels", data: rels },
+          { name: "word/document.xml", data: buildDocumentXml() }
+        ]);
+        return new Blob(parts, { type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document" });
       }
 
       function buildWordText() {
@@ -802,20 +880,27 @@
         return lines.join("\n");
       }
 
-      function tryDownloadWord() {
+      var docxUrl = null;
+      function tryDownloadDocx() {
         try {
-          var html = buildWordHtml();
-          var blob = new Blob(["\ufeff" + html], { type: "application/msword" });
-          var url = URL.createObjectURL(blob);
-          var a = document.createElement("a");
+          var blob = buildDocxBlob();
+          if (docxUrl) URL.revokeObjectURL(docxUrl);
+          docxUrl = URL.createObjectURL(blob);
           var safeName = state.name.replace(/[\\/:*?"<>|]/g, "");
-          a.href = url;
-          a.download = safeName + "_急诊专科护士培训考核答卷.doc";
+          var fname = safeName + "_急诊专科护士培训考核答卷.docx";
+          /* 在页面上留一个真实可点的文档入口：微信里程序自动触发的下载常被拦截，
+             考生点这个入口就能打开 / 保存文档。 */
+          var link = $("dl-link");
+          link.href = docxUrl;
+          link.setAttribute("download", fname);
+          link.style.display = "inline-flex";
+          var a = document.createElement("a");
+          a.href = docxUrl;
+          a.download = fname;
           a.rel = "noopener";
           document.body.appendChild(a);
           a.click();
           document.body.removeChild(a);
-          setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
           return true;
         } catch (e) {
           return false;
@@ -823,9 +908,8 @@
       }
 
       function exportWord() {
-        /* 微信等 App 内置浏览器会拦截网页下载，所以无论下载是否触发，
-           都把答卷全文显示出来，保证考生总能用「复制全文」交卷。 */
-        tryDownloadWord();
+        tryDownloadDocx();
+        if (/MicroMessenger/i.test(navigator.userAgent)) $("wx-note").style.display = "block";
         var card = $("export-card");
         $("export-text").value = buildWordText();
         $("copy-note").textContent = "";
@@ -909,7 +993,7 @@
       });
 
       $("btn-word").addEventListener("click", exportWord);
-      $("btn-word2").addEventListener("click", function () { tryDownloadWord(); });
+      $("btn-word2").addEventListener("click", function () { tryDownloadDocx(); });
       $("btn-copy").addEventListener("click", copyExportText);
       $("flt-all").addEventListener("click", function () {
         state.filter = "all";
